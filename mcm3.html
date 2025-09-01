@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>نمایندگی MVM | نمایشگاه خودرو</title>
+<meta name="description" content="نمایندگی رسمی MVM | فروش، مشاوره، تست‌درایو و خدمات پس از فروش خودروهای MVM">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+/* --------- RESET & BASE --------- */
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{
+  font-family:'Vazirmatn',sans-serif;
+  background:#0b0b0b;
+  color:#eaeaea;
+  line-height:1.7;
+  overflow-x:hidden;
+}
+a{text-decoration:none;color:inherit}
+img{max-width:100%;display:block}
+
+/* --------- COLORS --------- */
+:root{
+  --bg:#0b0b0b;
+  --panel:#121212;
+  --muted:#bdbdbd;
+  --gold:#d4af37;
+  --accent:#e01e37; /* قرمز لوکس */
+  --line:#1f1f1f;
+  --white:#fff;
+}
+
+/* --------- HEADER --------- */
+header{
+  position:sticky;top:0;z-index:9999;
+  backdrop-filter:blur(10px);
+  background:rgba(10,10,10,.7);
+  border-bottom:1px solid rgba(255,255,255,.06);
+}
+.topbar{
+  max-width:1200px;margin:auto;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 16px;
+}
+.brand{
+  display:flex;align-items:center;gap:12px;
+}
+.brand img{
+  width:140px;height:52px;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5));
+}
+.brand h1{
+  font-size:1.1rem;font-weight:800;letter-spacing:.5px;color:#fff;
+  display:none;
+}
+
+/* NAV */
+nav{
+  display:flex;align-items:center;gap:24px;position:relative;
+}
+nav>ul{list-style:none;display:flex;align-items:center;gap:20px}
+nav>ul>li{position:relative}
+nav>ul>li>a{
+  padding:10px 12px;border-radius:10px;color:#eaeaea;font-weight:600;font-size:.95rem;
+  transition:.25s;
+}
+nav>ul>li>a:hover{color:var(--gold)}
+nav>ul>li.products:hover .mega{opacity:1;visibility:visible;transform:translateY(0)}
+
+/* MEGA MENU */
+.mega{
+  position:absolute;right:0;top:calc(100% + 12px);
+  width:min(920px,90vw);background:rgba(18,18,18,.95);
+  border:1px solid #222;border-radius:16px;padding:18px;
+  box-shadow:0 30px 80px rgba(0,0,0,.6);
+  opacity:0;visibility:hidden;transform:translateY(10px);
+  transition:.25s;backdrop-filter:blur(10px)
+}
+.mega h4{font-size:.95rem;color:var(--muted);margin-bottom:10px}
+.mega-grid{
+  display:grid;grid-template-columns:repeat(5,minmax(120px,1fr));gap:14px
+}
+.mega-item{
+  background:#151515;border:1px solid #212121;border-radius:14px;overflow:hidden;cursor:pointer;
+  transition:.25s
+}
+.mega-item:hover{transform:translateY(-4px);border-color:#333}
+.mega-item img{height:90px;width:100%;object-fit:cover}
+.mega-item span{display:block;padding:8px 10px;font-size:.85rem;text-align:center}
+
+/* CONTACT SHORTCUTS IN HEADER */
+.header-actions{
+  display:flex;align-items:center;gap:10px
+}
+.btn{
+  border:1px solid #2a2a2a;background:#151515;color:#fff;padding:8px 12px;border-radius:12px;
+  font-size:.9rem;font-weight:700;transition:.25s
+}
+.btn:hover{border-color:#3a3a3a;transform:translateY(-2px)}
+.btn.gold{background:linear-gradient(145deg,#2b2105,#0f0d05);border:1px solid rgba(212,175,55,.35);color:var(--gold)}
+.icon{font-style:normal}
+
+/* --------- HERO SLIDER --------- */
+.hero{
+  position:relative;min-height:70vh;display:grid;place-items:center;overflow:hidden;
+}
+.hero .overlay{
+  position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,.75));
+  z-index:1
+}
+.slides{position:absolute;inset:0}
+.slide{
+  position:absolute;inset:0;background-position:center;background-size:cover;opacity:0;
+  transition:opacity 1s ease
+}
+.slide.active{opacity:1}
+.hero-content{
+  position:relative;z-index:2;text-align:center;padding:40px 16px;max-width:900px;margin:auto
+}
+.hero-title{
+  font-size:clamp(1.6rem,4vw,2.6rem);font-weight:800;letter-spacing:.5px;line-height:1.4
+}
+.hero-title .accent{color:var(--gold)}
+.hero-sub{color:#d8d8d8;margin-top:10px;font-size:1rem}
+.hero-ctas{display:flex;gap:12px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+.cta{
+  padding:12px 18px;border-radius:12px;border:1px solid #2a2a2a;background:#151515;color:#fff;font-weight:800;transition:.25s
+}
+.cta.primary{background:var(--accent);border-color:transparent}
+.cta:hover{transform:translateY(-2px)}
+
+/* --------- INTRO --------- */
+.intro{
+  text-align:center;padding:20px 16px;color:#cfcfcf;
+}
+
+/* --------- SERVICES --------- */
+.section{max-width:1200px;margin:32px auto;padding:0 16px}
+.services{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px
+}
+.card{
+  background:var(--panel);border:1px solid #1e1e1e;border-radius:18px;padding:18px;
+  box-shadow:0 12px 30px rgba(0,0,0,.25);transition:.25s
+}
+.card:hover{transform:translateY(-4px)}
+.card h3{font-size:1.05rem;margin-bottom:6px;color:#fff}
+.card p{color:#b7b7b7;font-size:.95rem}
+
+/* --------- HIGHLIGHTS / STATS --------- */
+.stats{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-top:14px
+}
+.stat{background:#0f0f0f;border:1px solid #1a1a1a;border-radius:16px;padding:16px;text-align:center}
+.stat b{display:block;font-size:1.5rem;color:var(--gold)}
+.stat span{display:block;color:#c9c9c9;font-size:.9rem}
+
+/* --------- GALLERY (cards) --------- */
+.gallery{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+  gap:18px;margin-top:18px
+}
+.car{
+  background:#141414;border:1px solid #1f1f1f;border-radius:16px;overflow:hidden;text-align:center;cursor:pointer;
+  transition:.25s
+}
+.car:hover{transform:translateY(-6px)}
+.car img{width:100%;height:160px;object-fit:cover;transition:.4s}
+.car:hover img{transform:scale(1.05)}
+.car h3{padding:12px;font-size:1rem;background:#111;border-top:1px solid #1f1f1f}
+
+/* --------- MODALS --------- */
+.car-page{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);
+  justify-content:center;align-items:center;overflow:auto;z-index:99999;padding:24px
+}
+.car-content{
+  background:#121212;border:1px solid #222;border-radius:20px;padding:22px;max-width:900px;width:95%;
+  text-align:justify;box-shadow:0 30px 80px rgba(0,0,0,.6)
+}
+.car-content h2{margin-bottom:10px}
+.media{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:10px}
+.car-content img,.car-content video{
+  max-width:100%;height:auto;border-radius:12px;border:1px solid #1f1f1f
+}
+.car-content p{margin-top:10px;color:#d0d0d0}
+.car-content ul{list-style:none;margin-top:10px}
+.car-content ul li{
+  background:#151515;border:1px solid #222;border-radius:10px;margin:6px 0;padding:8px 12px;font-size:.95rem
+}
+.close-btn{
+  margin-top:14px;padding:10px 16px;background:#1b1b1b;border:1px solid #2a2a2a;border-radius:10px;color:#fff;cursor:pointer;transition:.25s
+}
+.close-btn:hover{transform:translateY(-2px)}
+
+/* --------- FOOTER --------- */
+footer{
+  margin-top:30px;background:#0e0e0e;border-top:1px solid #1a1a1a;
+  color:#b8b8b8;text-align:center;padding:18px
+}
+
+/* --------- FLOATING WHATSAPP --------- */
+.fab-whatsapp{
+  position:fixed;left:16px;bottom:16px;background:#25D366;color:#fff;border-radius:999px;
+  padding:12px 16px;font-weight:800;border:none;cursor:pointer;z-index:9999;box-shadow:0 8px 30px rgba(0,0,0,.4)
+}
+
+/* --------- RESPONSIVE --------- */
+@media (max-width:900px){
+  .mega{width:92vw}
+  .mega-grid{grid-template-columns:repeat(3,1fr)}
+  .brand h1{display:none}
+}
+@media (max-width:640px){
+  nav>ul{gap:12px}
+  .mega-grid{grid-template-columns:repeat(2,1fr)}
+  .hero{min-height:64vh}
+  .brand img{width:120px;height:44px}
+}
+</style>
+</head>
+<body>
+
+<!-- ========= HEADER ========= -->
+<header>
+  <div class="topbar">
+    <div class="brand">
+      <!-- لوگو -->
+  <img src="data:image/png;base64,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" alt="MVM Logo">
+      <h1>نمایندگی MVM</h1>
+    </div>
+
+    <nav>
+      <ul>
+        <li><a href="#home">خانه</a></li>
+
+        <!-- محصولات: مگامنو -->
+        <li class="products">
+          <a href="javascript:void(0)">محصولات ▾</a>
+          <div class="mega">
+            <h4>مدل‌های محبوب MVM</h4>
+            <div class="mega-grid">
+              <div class="mega-item" onclick="openCar(1)">
+                <img src="https://mvmkaraj.com/wp-content/uploads/2023/12/ARRIZO-5T.jpg" alt="Arrizo 5"><span>Arrizo 5</span>
+              </div>
+              <div class="mega-item" onclick="openCar(2)">
+                <img src="https://www.cheryco.ir/wp-content/uploads/2020/08/Tiggo7-1.jpg" alt="Tiggo 7"><span>Tiggo 7</span>
+              </div>
+              <div class="mega-item" onclick="openCar(3)">
+                <img src="https://www.cheryco.ir/wp-content/uploads/2020/08/X22-1.jpg" alt="X22"><span>X22</span>
+              </div>
+              <div class="mega-item" onclick="openCar(4)">
+                <img src="https://www.cheryco.ir/wp-content/uploads/2020/08/315-1.jpg" alt="MVM 315"><span>MVM 315</span>
+              </div>
+              <div class="mega-item" onclick="openCar(5)">
+                <img src="https://www.cheryco.ir/wp-content/uploads/2020/08/550-1.jpg" alt="MVM 550"><span>MVM 550</span>
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <li><a href="#services">خدمات</a></li>
+        <li><a href="#gallery">نمایشگاه</a></li>
+        <li><a href="#contact">تماس با ما</a></li>
+      </ul>
+    </nav>
+
+    <!-- شورتکات‌های تماس -->
+    <div class="header-actions">
+      <!-- آیدی اینستا را عوض کن -->
+      <a class="btn" href="https://instagram.com/your_instagram_id" target="_blank" aria-label="Instagram">اینستاگرام</a>
+      <!-- شماره واتساپ را عوض کن -->
+      <a class="btn gold" href="https://wa.me/989129458430" target="_blank" aria-label="WhatsApp">واتساپ</a>
+      <!-- شماره تماس را عوض کن -->
+      <a class="btn" href="tel:+989129458430" aria-label="Phone">تماس</a>
+    </div>
+  </div>
+</header>
+
+<!-- ========= HERO (اسلایدر بک‌گراند) ========= -->
+<section id="home" class="hero" aria-label="نمای اسلاید">
+  <div class="slides" id="slides">
+    <!-- تصاویر بک‌گراند شیک؛ در صورت نیاز لینک‌ها را عوض کن -->
+    <div class="slide active" style="background-image:url('https://mvmkaraj.com/wp-content/uploads/2023/12/12312-01.jpg');"></div>
+    <div class="slide" style="background-image:url('https://forosh.online/wp-content/uploads/2022/06/20220101224119-%D8%AA%DB%8C%DA%AF%D9%88-8-%D9%BE%D8%B1%D9%881.jpg');"></div>
+    <div class="slide" style="background-image:url('https://cdn.isna.ir/d/2025/03/17/0/63396535.png?ts=1742211032549');"></div>
+  </div>
+  <div class="overlay"></div>
+
+  <div class="hero-content">
+    <h2 class="hero-title">نمایندگی رسمی <span class="accent">MVM</span> — تجربه‌ای لوکس و مدرن</h2>
+    <p class="hero-sub">فروش نقد و اقساط | مشاوره تخصصی | رزرو تست‌درایو | خدمات پس از فروش</p>
+    <div class="hero-ctas">
+      <a class="cta primary" href="#gallery">مشاهده محصولات</a>
+      <a class="cta" href="#services">خدمات و مزایا</a>
+      <a class="cta" href="https://wa.me/989129458430" target="_blank">رزرو در واتساپ</a>
+    </div>
+  </div>
+</section>
+
+<!-- ========= INTRO ========= -->
+<div class="intro section">
+  بهترین خودروهای مدرن و ایمن MVM را مشاهده کنید. تصاویر، مشخصات و ویدیو هر خودرو برای شما آماده است. 🚗✨
+</div>
+
+<!-- ========= SERVICES ========= -->
+<section id="services" class="section">
+  <div class="services">
+    <div class="card">
+      <h3>🚗 تست‌درایو</h3>
+      <p>رزرو تست رانندگی در مسیرهای واقعی شهری و بین‌شهری.</p>
+    </div>
+    <div class="card">
+      <h3>💡 مشاوره خرید</h3>
+      <p>آنالیز نیاز، بودجه و کاربری شما برای بهترین انتخاب.</p>
+    </div>
+    <div class="card">
+      <h3>🛠 خدمات پس از فروش</h3>
+      <p>سرویس‌های دوره‌ای، قطعات اصلی و گارانتی معتبر.</p>
+    </div>
+    <div class="card">
+      <h3>🧾 فروش اقساطی</h3>
+      <p>طرح‌های شناور اقساطی با شرایط منعطف.</p>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b>+1200</b><span>مشتری راضی</span></div>
+    <div class="stat"><b>10 سال</b><span>سابقه نمایندگی</span></div>
+    <div class="stat"><b>+25</b><span>مدل قابل عرضه</span></div>
+    <div class="stat"><b>24/7</b><span>پشتیبانی آنلاین</span></div>
+  </div>
+</section>
+
+<!-- ========= GALLERY ========= -->
+<section id="gallery" class="section">
+  <h3 style="margin-bottom:12px">نمایش محصولات</h3>
+  <div class="gallery">
+    <div class="car" onclick="openCar(1)">
+      <img src="https://mvmkaraj.com/wp-content/uploads/2023/12/ARRIZO-5T.jpg" alt="MVM Arrizo 5">
+      <h3>MVM Arrizo 5</h3>
+    </div>
+    <div class="car" onclick="openCar(2)">
+      <img src="https://www.cheryco.ir/wp-content/uploads/2020/08/Tiggo7-1.jpg" alt="MVM Tiggo 7">
+      <h3>MVM Tiggo 7</h3>
+    </div>
+    <div class="car" onclick="openCar(3)">
+      <img src="https://www.cheryco.ir/wp-content/uploads/2020/08/X22-1.jpg" alt="MVM X22">
+      <h3>MVM X22</h3>
+    </div>
+    <div class="car" onclick="openCar(4)">
+      <img src="https://www.cheryco.ir/wp-content/uploads/2020/08/315-1.jpg" alt="MVM 315">
+      <h3>MVM 315</h3>
+    </div>
+    <div class="car" onclick="openCar(5)">
+      <img src="https://www.cheryco.ir/wp-content/uploads/2020/08/550-1.jpg" alt="MVM 550">
+      <h3>MVM 550</h3>
+    </div>
+  </div>
+</section>
+
+<!-- ========= CONTACT / FOOTER ========= -->
+<section id="contact" class="section">
+  <div class="card" style="display:grid;gap:12px">
+    <h3>ارتباط با ما</h3>
+    <div style="display:flex;flex-wrap:wrap;gap:10px">
+      <!-- اینستاگرام/واتساپ/تلفن را تغییر بده -->
+      <a class="btn" href="https://instagram.com/your_instagram_id" target="_blank">اینستاگرام: @your_instagram_id</a>
+      <a class="btn gold" href="https://wa.me/989129458430" target="_blank">واتساپ: 09129458430</a>
+      <a class="btn" href="tel:+989129458430">تلفن: 09129458430</a>
+      <a class="btn" href="mailto:alireza.tex1386@gmail.com">ایمیل: alireza.tex1386@gmail.com</a>
+    </div>
+    <p style="color:#bdbdbd">آدرس: نمایندگی MVM — (آدرس دقیق خود را اینجا بنویسید)</p>
+  </div>
+</section>
+
+<footer>
+  © 2025 نمایندگی MVM | طراحی و توسعه با ❤️ | کلیه حقوق محفوظ است
+</footer>
+
+<!-- ========= MODALS (CAR DETAILS) ========= -->
+<div id="car1" class="car-page" aria-hidden="true">
+  <div class="car-content" role="dialog" aria-label="Arrizo 5">
+    <h2>MVM Arrizo 5</h2>
+    <div class="media">
+      <img src="https://mvmkaraj.com/wp-content/uploads/2023/12/ARRIZO-5T.jpg" alt="Arrizo 5">
+      <video controls>
+        <source src="sample1.mp4" type="video/mp4">
+      </video>
+    </div>
+    <p>سدان خانوادگی با طراحی مدرن و مصرف سوخت بهینه.</p>
+    <ul>
+      <li>قدرت موتور: 115 اسب‌بخار</li>
+      <li>گیربکس: CVT</li>
+      <li>مصرف سوخت: 6.5 لیتر / 100km</li>
+      <li>آپشن‌ها: سانروف، کروز کنترل، سیستم صوتی</li>
+    </ul>
+    <button class="close-btn" onclick="closeCar(1)">بستن</button>
+  </div>
+</div>
+
+<div id="car2" class="car-page" aria-hidden="true">
+  <div class="car-content" role="dialog" aria-label="Tiggo 7">
+    <h2>MVM Tiggo 7</h2>
+    <div class="media">
+      <img src="https://www.cheryco.ir/wp-content/uploads/2020/08/Tiggo7-1.jpg" alt="Tiggo 7">
+      <img src="https://www.cheryco.ir/wp-content/uploads/2020/08/Tiggo7-2.jpg" alt="Tiggo 7 interior">
+      <video controls>
+        <source src="sample2.mp4" type="video/mp4">
+      </video>
+    </div>
+    <p>کراس‌اوور شیک و مدرن با امکانات رفاهی بالا.</p>
+    <ul>
+      <li>قدرت موتور: 147 اسب‌بخار</li>
+      <li>گیربکس: 6 سرعته اتوماتیک</li>
+      <li>مصرف سوخت: 7.2 لیتر / 100km</li>
+      <li>آپشن‌ها: سنسور پارک، دوربین 360°، کنترل پایداری</li>
+    </ul>
+    <button class="close-btn" onclick="closeCar(2)">بستن</button>
+  </div>
+</div>
+
+<div id="car3" class="car-page" aria-hidden="true">
+  <div class="car-content" role="dialog" aria-label="X22">
+    <h2>MVM X22</h2>
+    <div class="media">
+      <img src="https://www.cheryco.ir/wp-content/uploads/2020/08/X22-1.jpg" alt="X22">
+      <img src="https://www.cheryco.ir/wp-content/uploads/2020/08/X22-2.jpg" alt="X22">
+      <video controls>
+        <source src="sample3.mp4" type="video/mp4">
+      </video>
+    </div>
+    <p>خودروی کوچک شهری با طراحی جذاب و امکانات رفاهی مناسب.</p>
+    <ul>
+      <li>قدرت موتور: 105 اسب‌بخار</li>
+      <li>گیربکس: CVT</li>
+      <li>مصرف سوخت: 6 لیتر / 100km</li>
+      <li>آپشن‌ها: سیستم صوتی، تهویه مطبوع</li>
+    </ul>
+    <button class="close-btn" onclick="closeCar(3)">بستن</button>
+  </div>
+</div>
+
+<div id="car4" class="car-page" aria-hidden="true">
+  <div class="car-content" role="dialog" aria-label="MVM 315">
+    <h2>MVM 315</h2>
+    <div class="media">
+      <img src="https://www.cheryco.ir/wp-content/uploads/2020/08/315-1.jpg" alt="MVM 315">
+      <img src="https://www.cheryco.ir/wp-content/uploads/2020/08/315-2.jpg" alt="MVM 315">
+      <video controls>
+        <source src="sample4.mp4" type="video/mp4">
+      </video>
+    </div>
+    <p>خودروی شهری مناسب خانواده‌های کوچک و اقتصادی.</p>
+    <ul>
+      <li>قدرت موتور: 130 اسب‌بخار</li>
+      <li>گیربکس: اتوماتیک 5 سرعته</li>
+      <li>مصرف سوخت: 6.8 لیتر / 100km</li>
+      <li>آپشن‌ها: سانروف، ترمز ABS</li>
+    </ul>
+    <button class="close-btn" onclick="closeCar(4)">بستن</button>
+  </div>
+</div>
+
+<div id="car5" class="car-page" aria-hidden="true">
+  <div class="car-content" role="dialog" aria-label="MVM 550">
+    <h2>MVM 550</h2>
+    <div class="media">
+      <img src="https://www.cheryco.ir/wp-content/uploads/2020/08/550-1.jpg" alt="MVM 550">
+      <img src="https://www.cheryco.ir/wp-content/uploads/2020/08/550-2.jpg" alt="MVM 550">
+      <video controls>
+        <source src="sample5.mp4" type="video/mp4">
+      </video>
+    </div>
+    <p>سدان بزرگ و راحت با امکانات کامل رفاهی و ایمنی بالا.</p>
+    <ul>
+      <li>قدرت موتور: 150 اسب‌بخار</li>
+      <li>گیربکس: 6 سرعته اتوماتیک</li>
+      <li>مصرف سوخت: 7 لیتر / 100km</li>
+      <li>آپشن‌ها: سانروف، دوربین 360°، کنترل پایداری</li>
+    </ul>
+    <button class="close-btn" onclick="closeCar(5)">بستن</button>
+  </div>
+</div>
+
+<!-- دکمه شناور واتساپ -->
+<a class="fab-whatsapp" href="https://wa.me/989129458430" target="_blank" aria-label="WhatsApp">گفتگو در واتساپ</a>
+
+<!-- ========= SCRIPTS ========= -->
+<script>
+/* --- Hero Slider --- */
+(function(){
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  let i = 0;
+  setInterval(()=>{
+    slides[i].classList.remove('active');
+    i = (i + 1) % slides.length;
+    slides[i].classList.add('active');
+  }, 5000); // هر 5 ثانیه اسلاید عوض می‌شود
+})();
+
+/* --- Modals --- */
+function openCar(id){
+  const el = document.getElementById("car"+id);
+  if(el){ el.style.display = "flex"; el.setAttribute('aria-hidden','false'); }
+}
+function closeCar(id){
+  const el = document.getElementById("car"+id);
+  if(el){ el.style.display = "none"; el.setAttribute('aria-hidden','true'); }
+}
+window.openCar = openCar;
+window.closeCar = closeCar;
+
+/* بستن مودال با کلیک روی پس‌زمینه */
+document.querySelectorAll('.car-page').forEach(modal=>{
+  modal.addEventListener('click', (e)=>{
+    if(e.target === modal){
+      modal.style.display = 'none';
+      modal.setAttribute('aria-hidden','true');
+    }
+  });
+});
+</script>
+</body>
+</html>
